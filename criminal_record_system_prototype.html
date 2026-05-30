@@ -1,0 +1,350 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:14px;color:var(--color-text-primary)}
+.sidebar{width:180px;min-height:600px;background:var(--color-background-secondary);border-right:0.5px solid var(--color-border-tertiary);padding:12px 0;flex-shrink:0}
+.nav-item{display:flex;align-items:center;gap:8px;padding:9px 16px;cursor:pointer;font-size:13px;color:var(--color-text-secondary);border-radius:0;transition:background 0.15s}
+.nav-item.active,.nav-item:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nav-item.active{border-left:2px solid #185FA5;color:#185FA5}
+.content{flex:1;padding:20px;overflow:auto;min-height:600px}
+.screen{display:none}.screen.active{display:block}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md);font-weight:500}
+.badge-danger{background:#FCEBEB;color:#A32D2D}
+.badge-success{background:#EAF3DE;color:#3B6D11}
+.badge-warning{background:#FAEEDA;color:#854F0B}
+.badge-info{background:#E6F1FB;color:#185FA5}
+.badge-gray{background:#F1EFE8;color:#5F5E5A}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 16px;text-align:center}
+.stat-num{font-size:26px;font-weight:500;line-height:1.2}
+.stat-lbl{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 10px;font-weight:500;font-size:12px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);text-transform:uppercase;letter-spacing:0.5px}
+td{padding:9px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary)}
+tr:hover td{background:var(--color-background-secondary)}
+input,select,textarea{width:100%;padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans)}
+input:focus,select:focus{outline:none;border-color:#185FA5}
+label{font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:4px;margin-top:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);font-size:13px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);transition:background 0.15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn-primary{background:#185FA5;color:#fff;border-color:#185FA5}
+.btn-primary:hover{background:#0C447C}
+.btn-danger{background:#A32D2D;color:#fff;border-color:#A32D2D}
+.btn-danger:hover{background:#791F1F}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.toast{position:fixed;bottom:20px;right:20px;background:#185FA5;color:#fff;padding:10px 16px;border-radius:var(--border-radius-md);font-size:13px;opacity:0;transition:opacity 0.3s;z-index:100;pointer-events:none}
+.detail-row{display:flex;gap:8px;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px}
+.detail-lbl{width:120px;color:var(--color-text-secondary);flex-shrink:0}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:50;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);padding:20px;width:520px;max-height:80vh;overflow:auto;border:0.5px solid var(--color-border-secondary)}
+</style>
+
+<h2 class="sr-only">Central Jail Criminal Record Management System — interactive prototype</h2>
+
+<div id="toast" class="toast"></div>
+
+<div style="display:flex;flex-direction:column;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary)">
+
+<div style="background:#0C447C;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:10px">
+  <i class="ti ti-building-bank" style="font-size:20px" aria-hidden="true"></i>
+  <div>
+    <div style="font-weight:500;font-size:15px">Central Jail — Criminal Record Management System</div>
+    <div style="font-size:11px;opacity:0.7">Secure Database Interface</div>
+  </div>
+  <div style="margin-left:auto;font-size:11px;opacity:0.6">C++ Prototype</div>
+</div>
+
+<div style="display:flex">
+
+<nav class="sidebar">
+  <div class="nav-item active" onclick="showScreen('dashboard',this)"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Dashboard</div>
+  <div class="nav-item" onclick="showScreen('records',this)"><i class="ti ti-users" aria-hidden="true"></i>All Records</div>
+  <div class="nav-item" onclick="showScreen('add',this)"><i class="ti ti-plus" aria-hidden="true"></i>Add Record</div>
+  <div class="nav-item" onclick="showScreen('search',this)"><i class="ti ti-search" aria-hidden="true"></i>Search</div>
+  <div class="nav-item" onclick="showScreen('stats',this)"><i class="ti ti-chart-bar" aria-hidden="true"></i>Statistics</div>
+  <div style="padding:12px 16px 4px;font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--color-text-tertiary);margin-top:8px">System</div>
+  <div class="nav-item" onclick="showCppInfo()"><i class="ti ti-code" aria-hidden="true"></i>C++ Source</div>
+</nav>
+
+<div class="content">
+
+<div id="screen-dashboard" class="screen active">
+  <div style="font-size:18px;font-weight:500;margin-bottom:16px">Overview</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px">
+    <div class="stat-card"><div class="stat-num" id="s-total">0</div><div class="stat-lbl">Total Records</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#A32D2D" id="s-imprisoned">0</div><div class="stat-lbl">Imprisoned</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#854F0B" id="s-bail">0</div><div class="stat-lbl">On Bail</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#3B6D11" id="s-released">0</div><div class="stat-lbl">Released</div></div>
+  </div>
+  <div class="card">
+    <div style="font-weight:500;font-size:14px;margin-bottom:12px">Recent Records</div>
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Crime</th><th>Sentence</th><th>Cell</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="dash-table"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="screen-records" class="screen">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div style="font-size:18px;font-weight:500">All Records</div>
+    <button class="btn btn-primary" onclick="showScreen('add',document.querySelector('.nav-item:nth-child(3)'))"><i class="ti ti-plus" aria-hidden="true"></i>Add New</button>
+  </div>
+  <div class="card" style="padding:0">
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Crime</th><th>Category</th><th>Sentence</th><th>Cell</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="all-table"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="screen-add" class="screen">
+  <div style="font-size:18px;font-weight:500;margin-bottom:16px">Add New Criminal Record</div>
+  <div class="card">
+    <div class="form-grid">
+      <div><label>Full Name</label><input id="f-name" type="text" placeholder="Full name of criminal"></div>
+      <div><label>Age</label><input id="f-age" type="number" min="10" max="100" placeholder="Age"></div>
+      <div><label>Gender</label><select id="f-gender"><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+      <div><label>Cell Number</label><input id="f-cell" type="number" min="1" max="500" placeholder="Cell no."></div>
+    </div>
+    <label>Crime Committed</label><input id="f-crime" type="text" placeholder="Describe the crime committed">
+    <div class="form-grid">
+      <div><label>Crime Category</label><select id="f-cat"><option>Violent</option><option>Non-Violent</option><option>Economic</option><option>Cyber</option><option>Drug-related</option></select></div>
+      <div><label>Status</label><select id="f-status"><option>Imprisoned</option><option>On Bail</option><option>Released</option><option>Absconding</option></select></div>
+      <div><label>Sentence (Years)</label><input id="f-syear" type="number" min="0" placeholder="0"></div>
+      <div><label>Sentence (Months)</label><input id="f-smonth" type="number" min="0" max="11" placeholder="0"></div>
+      <div><label>Entry Date</label><input id="f-entry" type="date"></div>
+      <div><label>Release Date</label><input id="f-release" type="date"></div>
+    </div>
+    <div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px;margin-top:12px">
+      <div style="font-size:12px;font-weight:500;margin-bottom:8px;color:var(--color-text-secondary)">BAIL INFORMATION</div>
+      <div class="form-grid">
+        <div><label>Bail Start Date</label><input id="f-bstart" type="date"></div>
+        <div><label>Bail End Date</label><input id="f-bend" type="date"></div>
+      </div>
+    </div>
+    <label>Remarks</label><textarea id="f-remarks" rows="2" placeholder="Additional remarks or notes"></textarea>
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="addRecord()"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save Record</button>
+      <button class="btn" onclick="clearForm()"><i class="ti ti-x" aria-hidden="true"></i>Clear</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-search" class="screen">
+  <div style="font-size:18px;font-weight:500;margin-bottom:16px">Search Records</div>
+  <div class="card" style="margin-bottom:16px">
+    <div style="display:flex;gap:10px">
+      <select id="search-by" style="width:160px">
+        <option value="name">Name</option>
+        <option value="id">Record ID</option>
+        <option value="crime">Crime</option>
+        <option value="cell">Cell No.</option>
+        <option value="status">Status</option>
+        <option value="category">Category</option>
+      </select>
+      <input id="search-q" type="text" placeholder="Enter search term..." style="flex:1">
+      <button class="btn btn-primary" onclick="doSearch()"><i class="ti ti-search" aria-hidden="true"></i>Search</button>
+    </div>
+  </div>
+  <div class="card" style="padding:0">
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Crime</th><th>Category</th><th>Sentence</th><th>Cell</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="search-table"><tr><td colspan="8" style="text-align:center;color:var(--color-text-secondary);padding:24px">Enter a search term above</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="screen-stats" class="screen">
+  <div style="font-size:18px;font-weight:500;margin-bottom:16px">Statistics</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+    <div class="card">
+      <div style="font-weight:500;font-size:13px;margin-bottom:12px;color:var(--color-text-secondary)">STATUS BREAKDOWN</div>
+      <div id="stat-status"></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:500;font-size:13px;margin-bottom:12px;color:var(--color-text-secondary)">CRIME CATEGORIES</div>
+      <div id="stat-cat"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-weight:500;font-size:13px;margin-bottom:12px;color:var(--color-text-secondary)">CELL OCCUPANCY (top 8)</div>
+    <div id="stat-cells" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+  </div>
+</div>
+
+</div>
+</div>
+</div>
+
+<div id="modal-view" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
+<div class="modal">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div style="font-weight:500;font-size:15px">Criminal Record Detail</div>
+    <button class="btn" style="padding:4px 8px" onclick="document.getElementById('modal-view').classList.remove('open')"><i class="ti ti-x" aria-hidden="true"></i></button>
+  </div>
+  <div id="modal-content"></div>
+  <div style="margin-top:14px;display:flex;gap:8px">
+    <button class="btn btn-primary" id="modal-edit-btn" onclick=""><i class="ti ti-edit" aria-hidden="true"></i>Edit</button>
+    <button class="btn btn-danger" id="modal-del-btn" onclick=""><i class="ti ti-trash" aria-hidden="true"></i>Delete</button>
+    <button class="btn" onclick="document.getElementById('modal-view').classList.remove('open')">Close</button>
+  </div>
+</div>
+</div>
+
+<script>
+let records=[];let nextId=1;
+
+const SAMPLE=[
+  {id:1,name:"Ranjit Singh",age:34,gender:"Male",crime:"Armed Robbery",category:"Violent",syear:7,smonth:0,entry:"2021-03-15",release:"2028-03-15",onBail:false,bstart:"",bend:"",cell:12,status:"Imprisoned",remarks:"Repeat offender, high risk"},
+  {id:2,name:"Kavita Sharma",age:28,gender:"Female",crime:"Financial Fraud",category:"Economic",syear:3,smonth:6,entry:"2023-07-01",release:"2026-12-31",onBail:true,bstart:"2024-01-10",bend:"2024-07-10",cell:45,status:"On Bail",remarks:"White-collar crime, cooperating"},
+  {id:3,name:"Mohammed Iqbal",age:42,gender:"Male",crime:"Drug Trafficking",category:"Drug-related",syear:10,smonth:0,entry:"2020-11-20",release:"2030-11-20",onBail:false,bstart:"",bend:"",cell:7,status:"Imprisoned",remarks:"Linked to major cartel"},
+  {id:4,name:"Priya Nair",age:23,gender:"Female",crime:"Cybercrime – Hacking",category:"Cyber",syear:2,smonth:0,entry:"2024-02-14",release:"2026-02-14",onBail:false,bstart:"",bend:"",cell:62,status:"Released",remarks:"Sentence served"},
+  {id:5,name:"Suresh Patel",age:55,gender:"Male",crime:"Assault & Battery",category:"Violent",syear:5,smonth:3,entry:"2022-09-05",release:"2027-12-05",onBail:false,bstart:"",bend:"",cell:19,status:"Imprisoned",remarks:""},
+  {id:6,name:"Anita Joshi",age:31,gender:"Female",crime:"Tax Evasion",category:"Economic",syear:1,smonth:6,entry:"2023-12-01",release:"2025-06-01",onBail:true,bstart:"2024-06-01",bend:"2024-12-01",cell:88,status:"On Bail",remarks:"Bail conditions: surrender passport"},
+  {id:7,name:"Deepak Verma",age:38,gender:"Male",crime:"Murder (2nd degree)",category:"Violent",syear:14,smonth:0,entry:"2019-05-10",release:"2033-05-10",onBail:false,bstart:"",bend:"",cell:3,status:"Imprisoned",remarks:"High security cell"},
+];
+
+function init(){records=JSON.parse(JSON.stringify(SAMPLE));nextId=8;renderDash();renderAll();renderStats()}
+
+function statusBadge(s){const m={Imprisoned:"badge-danger","On Bail":"badge-warning",Released:"badge-success",Absconding:"badge-gray"};return`<span class="badge ${m[s]||'badge-gray'}">${s}</span>`}
+function catBadge(c){const m={Violent:"badge-danger",Economic:"badge-warning","Non-Violent":"badge-success",Cyber:"badge-info","Drug-related":"badge-gray"};return`<span class="badge ${m[c]||'badge-gray'}">${c}</span>`}
+
+function rowHtml(r,cols){
+  let cells='';
+  if(cols.includes('id')) cells+=`<td>${r.id}</td>`;
+  if(cols.includes('name')) cells+=`<td style="font-weight:500">${r.name}</td>`;
+  if(cols.includes('age')) cells+=`<td>${r.age}</td>`;
+  if(cols.includes('crime')) cells+=`<td>${r.crime}</td>`;
+  if(cols.includes('cat')) cells+=`<td>${catBadge(r.category)}</td>`;
+  if(cols.includes('sent')) cells+=`<td>${r.syear}y ${r.smonth}m</td>`;
+  if(cols.includes('cell')) cells+=`<td>${r.cell}</td>`;
+  if(cols.includes('status')) cells+=`<td>${statusBadge(r.status)}</td>`;
+  if(cols.includes('action')) cells+=`<td><button class="btn" style="padding:3px 8px;font-size:12px" onclick="viewRecord(${r.id})"><i class="ti ti-eye" aria-hidden="true"></i></button></td>`;
+  return`<tr>${cells}</tr>`;
+}
+
+function renderDash(){
+  const s={total:records.length,Imprisoned:0,"On Bail":0,Released:0,Absconding:0};
+  records.forEach(r=>s[r.status]=(s[r.status]||0)+1);
+  document.getElementById('s-total').textContent=s.total;
+  document.getElementById('s-imprisoned').textContent=s.Imprisoned||0;
+  document.getElementById('s-bail').textContent=s["On Bail"]||0;
+  document.getElementById('s-released').textContent=s.Released||0;
+  const tb=document.getElementById('dash-table');
+  tb.innerHTML=records.slice(-5).reverse().map(r=>rowHtml(r,['id','name','crime','sent','cell','status','action'])).join('');
+}
+
+function renderAll(){
+  document.getElementById('all-table').innerHTML=records.map(r=>rowHtml(r,['id','name','age','crime','cat','sent','cell','status','action'])).join('');
+}
+
+function renderStats(){
+  const sc={},cc={};
+  records.forEach(r=>{sc[r.status]=(sc[r.status]||0)+1;cc[r.category]=(cc[r.category]||0)+1});
+  const bar=(label,val,max,colorClass)=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+    <span style="width:90px;font-size:12px;color:var(--color-text-secondary)">${label}</span>
+    <div style="flex:1;height:8px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden">
+      <div style="height:100%;width:${Math.round(val/max*100)}%;background:${colorClass};border-radius:4px"></div>
+    </div>
+    <span style="font-size:12px;font-weight:500;width:16px">${val}</span>
+  </div>`;
+  const maxS=Math.max(...Object.values(sc),1);
+  const colors={Imprisoned:'#A32D2D',"On Bail":'#854F0B',Released:'#3B6D11',Absconding:'#5F5E5A'};
+  document.getElementById('stat-status').innerHTML=Object.entries(sc).map(([k,v])=>bar(k,v,maxS,colors[k]||'#5F5E5A')).join('');
+  const maxC=Math.max(...Object.values(cc),1);
+  const catColors={Violent:'#A32D2D',Economic:'#854F0B',"Non-Violent":'#3B6D11',Cyber:'#185FA5',"Drug-related":'#5F5E5A'};
+  document.getElementById('stat-cat').innerHTML=Object.entries(cc).map(([k,v])=>bar(k,v,maxC,catColors[k]||'#5F5E5A')).join('');
+  const cellMap={};records.forEach(r=>cellMap[r.cell]=(cellMap[r.cell]||0)+1);
+  const topCells=Object.entries(cellMap).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  document.getElementById('stat-cells').innerHTML=topCells.map(([c,n])=>`<div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 12px;font-size:12px;text-align:center"><div style="font-weight:500;font-size:16px">${c}</div><div style="color:var(--color-text-secondary)">Cell ${c}</div><div style="color:#185FA5;font-size:11px">${n} inmate${n>1?'s':''}</div></div>`).join('');
+}
+
+function viewRecord(id){
+  const r=records.find(x=>x.id===id);if(!r)return;
+  const row=(l,v)=>`<div class="detail-row"><span class="detail-lbl">${l}</span><span>${v}</span></div>`;
+  document.getElementById('modal-content').innerHTML=
+    row('Record ID',r.id)+row('Name',`<strong>${r.name}</strong>`)+row('Age / Gender',`${r.age} / ${r.gender}`)+
+    row('Crime',r.crime)+row('Category',catBadge(r.category))+
+    row('Sentence',`${r.syear} year(s) ${r.smonth} month(s)`)+
+    row('Entry Date',r.entry||'—')+row('Release Date',r.release||'—')+
+    row('On Bail',r.onBail?`Yes (${r.bstart} → ${r.bend})`:'No')+
+    row('Cell No.',r.cell)+row('Status',statusBadge(r.status))+
+    row('Remarks',r.remarks||'—');
+  document.getElementById('modal-edit-btn').onclick=()=>{editRecord(id);document.getElementById('modal-view').classList.remove('open')};
+  document.getElementById('modal-del-btn').onclick=()=>{if(confirm('Delete this record?')){deleteRecord(id);document.getElementById('modal-view').classList.remove('open')}};
+  document.getElementById('modal-view').classList.add('open');
+}
+
+function deleteRecord(id){records=records.filter(r=>r.id!==id);renderDash();renderAll();renderStats();toast('Record deleted')}
+
+function editRecord(id){
+  const r=records.find(x=>x.id===id);if(!r)return;
+  document.getElementById('f-name').value=r.name;
+  document.getElementById('f-age').value=r.age;
+  document.getElementById('f-gender').value=r.gender;
+  document.getElementById('f-cell').value=r.cell;
+  document.getElementById('f-crime').value=r.crime;
+  document.getElementById('f-cat').value=r.category;
+  document.getElementById('f-status').value=r.status;
+  document.getElementById('f-syear').value=r.syear;
+  document.getElementById('f-smonth').value=r.smonth;
+  document.getElementById('f-entry').value=r.entry;
+  document.getElementById('f-release').value=r.release;
+  document.getElementById('f-bstart').value=r.bstart;
+  document.getElementById('f-bend').value=r.bend;
+  document.getElementById('f-remarks').value=r.remarks;
+  deleteRecord(id);
+  showScreen('add',document.querySelectorAll('.nav-item')[2]);
+  toast('Editing record #'+id+' — save to update');
+}
+
+function addRecord(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){toast('Name is required','err');return}
+  const r={
+    id:nextId++,name,age:parseInt(document.getElementById('f-age').value)||0,
+    gender:document.getElementById('f-gender').value,
+    crime:document.getElementById('f-crime').value.trim(),
+    category:document.getElementById('f-cat').value,
+    syear:parseInt(document.getElementById('f-syear').value)||0,
+    smonth:parseInt(document.getElementById('f-smonth').value)||0,
+    entry:document.getElementById('f-entry').value,
+    release:document.getElementById('f-release').value,
+    onBail:document.getElementById('f-status').value==='On Bail',
+    bstart:document.getElementById('f-bstart').value,
+    bend:document.getElementById('f-bend').value,
+    cell:parseInt(document.getElementById('f-cell').value)||0,
+    status:document.getElementById('f-status').value,
+    remarks:document.getElementById('f-remarks').value.trim()
+  };
+  records.push(r);renderDash();renderAll();renderStats();clearForm();toast('Record #'+r.id+' saved successfully');
+}
+
+function clearForm(){['f-name','f-age','f-cell','f-crime','f-syear','f-smonth','f-entry','f-release','f-bstart','f-bend','f-remarks'].forEach(id=>document.getElementById(id).value='')}
+
+function doSearch(){
+  const by=document.getElementById('search-by').value;
+  const q=document.getElementById('search-q').value.trim().toLowerCase();
+  if(!q){document.getElementById('search-table').innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--color-text-secondary);padding:24px">Enter a search term above</td></tr>';return}
+  const res=records.filter(r=>{
+    if(by==='name') return r.name.toLowerCase().includes(q);
+    if(by==='id') return String(r.id)===q;
+    if(by==='crime') return r.crime.toLowerCase().includes(q);
+    if(by==='cell') return String(r.cell)===q;
+    if(by==='status') return r.status.toLowerCase().includes(q);
+    if(by==='category') return r.category.toLowerCase().includes(q);
+    return false;
+  });
+  document.getElementById('search-table').innerHTML=res.length?res.map(r=>rowHtml(r,['id','name','crime','cat','sent','cell','status','action'])).join(''):`<tr><td colspan="8" style="text-align:center;color:var(--color-text-secondary);padding:24px">No records found</td></tr>`;
+}
+
+function showScreen(id,el){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));el.classList.add('active');if(id==='dashboard')renderDash();if(id==='stats')renderStats()}
+
+function showCppInfo(){sendPrompt('Can you explain the key C++ features and data structures used in the criminal record system code you wrote?')}
+
+function toast(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.style.background=type==='err'?'#A32D2D':'#185FA5';t.style.opacity='1';setTimeout(()=>t.style.opacity='0',2800)}
+
+init();
+</script>
